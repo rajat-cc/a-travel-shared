@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Sheet,
   SheetContent,
@@ -7,129 +8,132 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { TrendingDown, Zap, Users, Clock, Info } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Card, CardContent } from '@/components/ui/card';
+import { TrendingUp, Clock, Zap, ChevronRight, Target } from 'lucide-react';
 
-interface InvestorValueSheetProps {
-  language: 'en' | 'hi';
-}
+export function InvestorValueSheet() {
+  const [open, setOpen] = useState(false);
 
-interface InvestorValueSheetPropsExtended extends InvestorValueSheetProps {
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
-
-export default function InvestorValueSheet({ language, open, onOpenChange }: InvestorValueSheetPropsExtended) {
-  const t = {
-    en: {
-      trigger: 'Value Props',
-      title: 'Why TripWeave Drives Conversion',
-      description: 'Key metrics showing how the SDK reduces friction',
-      kpis: 'Demo Metrics',
-      stepsReduced: 'Steps Reduced',
-      stepsValue: '12 → 3',
-      timeToViable: 'Time to Viable Plan',
-      timeValue: '45min → 3min',
-      editCount: 'Avg. Edits',
-      editValue: '8 → 2',
-      userSatisfaction: 'User Satisfaction',
-      satisfactionValue: '+40%',
-      funnelTitle: 'Conversion Funnel Improvement',
-      before: 'Before',
-      after: 'After',
-      disclaimer: 'Demo metrics are simulated for investor presentation purposes',
+  const metrics = [
+    {
+      icon: Zap,
+      label: 'Steps Reduced',
+      baseline: '12-15 steps',
+      ours: '3 steps',
+      improvement: '-80%',
     },
-    hi: {
-      trigger: 'मूल्य प्रस्ताव',
-      title: 'TripWeave रूपांतरण क्यों बढ़ाता है',
-      description: 'प्रमुख मेट्रिक्स दिखा रहे हैं कि SDK घर्षण कैसे कम करता है',
-      kpis: 'डेमो मेट्रिक्स',
-      stepsReduced: 'कदम कम किए गए',
-      stepsValue: '12 → 3',
-      timeToViable: 'व्यवहार्य योजना का समय',
-      timeValue: '45मि → 3मि',
-      editCount: 'औसत संपादन',
-      editValue: '8 → 2',
-      userSatisfaction: 'उपयोगकर्ता संतुष्टि',
-      satisfactionValue: '+40%',
-      funnelTitle: 'रूपांतरण फ़नल सुधार',
-      before: 'पहले',
-      after: 'बाद में',
-      disclaimer: 'डेमो मेट्रिक्स निवेशक प्रस्तुति के उद्देश्यों के लिए सिमुलेटेड हैं',
+    {
+      icon: Clock,
+      label: 'Time to First Plan',
+      baseline: '45-60 min',
+      ours: '< 2 min',
+      improvement: '-96%',
     },
-  }[language];
-
-  const kpis = [
-    { label: t.stepsReduced, value: t.stepsValue, icon: TrendingDown, color: 'text-green-600' },
-    { label: t.timeToViable, value: t.timeValue, icon: Clock, color: 'text-blue-600' },
-    { label: t.editCount, value: t.editValue, icon: Zap, color: 'text-purple-600' },
-    { label: t.userSatisfaction, value: t.satisfactionValue, icon: Users, color: 'text-amber-600' },
+    {
+      icon: Target,
+      label: 'Plan Revisions',
+      baseline: '4-6 edits',
+      ours: '1-2 edits',
+      improvement: '-67%',
+    },
   ];
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full md:w-[400px] overflow-y-auto">
-        <SheetHeader className="pb-4">
-          <SheetTitle className="text-xl font-bold">{t.title}</SheetTitle>
-          <SheetDescription>{t.description}</SheetDescription>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button
+          variant="default"
+          className="fixed top-4 right-4 z-50 rounded-l-2xl shadow-lg"
+          data-testid="button-open-value-sheet"
+        >
+          <TrendingUp className="w-4 h-4 mr-2" />
+          Why This Matters
+          <ChevronRight className="w-4 h-4 ml-2" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent className="w-80 overflow-y-auto" data-testid="sheet-investor-value">
+        <SheetHeader className="p-6 pb-4">
+          <SheetTitle className="text-xl" data-testid="text-sheet-title">Conversion Impact</SheetTitle>
+          <SheetDescription data-testid="text-sheet-description">
+            How we reduce friction and boost conversions
+          </SheetDescription>
         </SheetHeader>
-        <div className="space-y-6 py-4">
-          <div>
-            <h3 className="text-sm font-bold mb-4 uppercase tracking-wide">{t.kpis}</h3>
-            <div className="grid grid-cols-2 gap-4">
-              {kpis.map((kpi, idx) => (
-                <motion.div
-                  key={kpi.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="rounded-lg border p-4 space-y-2"
-                >
-                  <div className="flex items-center gap-2">
-                    <kpi.icon className={`h-4 w-4 ${kpi.color}`} />
-                    <span className="text-xs uppercase tracking-wide text-muted-foreground">
-                      {kpi.label}
-                    </span>
+
+        <div className="p-6 space-y-4">
+          {metrics.map((metric, idx) => (
+            <Card key={idx} className="rounded-xl" data-testid={`card-metric-${idx}`}>
+              <CardContent className="p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <metric.icon className="w-5 h-5 text-primary" />
+                  <span className="text-sm font-medium">{metric.label}</span>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <div className="text-muted-foreground">Baseline</div>
+                    <div className="font-mono font-semibold mt-1" data-testid={`text-baseline-${idx}`}>
+                      {metric.baseline}
+                    </div>
                   </div>
-                  <div className="font-mono text-3xl font-bold tabular-nums">{kpi.value}</div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-bold mb-4 uppercase tracking-wide">{t.funnelTitle}</h3>
-            <div className="space-y-3">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm">{t.before}</span>
-                  <span className="text-sm font-mono font-semibold">18%</span>
+                  <div>
+                    <div className="text-muted-foreground">With SDK</div>
+                    <div className="font-mono font-semibold mt-1 text-primary" data-testid={`text-ours-${idx}`}>
+                      {metric.ours}
+                    </div>
+                  </div>
                 </div>
-                <div className="h-3 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-red-500 w-[18%]"></div>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-border">
+                  <TrendingUp className="w-4 h-4 text-green-600" />
+                  <span className="text-sm font-bold text-green-600" data-testid={`text-improvement-${idx}`}>
+                    {metric.improvement}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          <Card className="rounded-xl bg-muted/50">
+            <CardContent className="p-4">
+              <h3 className="font-semibold text-sm mb-3">Before vs. After Funnel</h3>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-24 text-xs text-muted-foreground">Discovery</div>
+                  <div className="h-2 bg-destructive/20 rounded-full flex-1"></div>
+                  <div className="h-2 bg-primary rounded-full flex-1"></div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-24 text-xs text-muted-foreground">Intent</div>
+                  <div className="h-2 bg-destructive/40 rounded-full" style={{ width: '60%' }}></div>
+                  <div className="h-2 bg-primary rounded-full flex-1"></div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-24 text-xs text-muted-foreground">Plan Ready</div>
+                  <div className="h-2 bg-destructive/60 rounded-full" style={{ width: '30%' }}></div>
+                  <div className="h-2 bg-primary rounded-full" style={{ width: '85%' }}></div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-24 text-xs text-muted-foreground">Booking</div>
+                  <div className="h-2 bg-destructive rounded-full" style={{ width: '15%' }}></div>
+                  <div className="h-2 bg-primary rounded-full" style={{ width: '70%' }}></div>
                 </div>
               </div>
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm">{t.after}</span>
-                  <Badge variant="outline" className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
-                    <TrendingDown className="h-3 w-3 mr-1" />
-                    <span className="font-mono font-semibold">42%</span>
-                  </Badge>
+              <div className="flex gap-3 mt-4 text-xs">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 bg-destructive/60 rounded-sm"></div>
+                  <span className="text-muted-foreground">Baseline</span>
                 </div>
-                <div className="h-3 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-green-500 w-[42%]"></div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 bg-primary rounded-sm"></div>
+                  <span className="text-muted-foreground">With TripWeave</span>
                 </div>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
-          <Alert>
-            <Info className="h-4 w-4" />
-            <AlertDescription className="text-xs">{t.disclaimer}</AlertDescription>
-          </Alert>
+          <p className="text-xs text-muted-foreground italic text-center pt-2" data-testid="text-demo-metrics">
+            Demo metrics - Simulated data for investor presentation
+          </p>
         </div>
       </SheetContent>
     </Sheet>

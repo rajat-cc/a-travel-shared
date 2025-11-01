@@ -1,0 +1,94 @@
+### Providers (interfaces + dummy defaults)
+- `TransportProvider.search(intent) -> Leg[]`
+  - Fixture shape (Amadeus-like): `data:[{id,price:{total,currency},itineraries:[{segments:[{departure:{iataCode,at},arrival:{iataCode,at},carrierCode,number,duration}]}]}]`
+- `LodgingProvider.search(intent) -> Record<'budget'|'mid'|'premium', Stay[]>`
+  - Fixture shape (hotel search–like): `hotels:[{id,name,geo:{lat,lon},price:{nightly,currency},rating,reviewSignal}]`
+- `PlacesProvider.search(city) -> Poi[]`
+  - Fixture shape (OpenTripMap-like): `{features:[{id,properties:{name,kinds},geometry:{coordinates:[lon,lat]}}]}`
+- `WeatherProvider.score(place, dateRange) -> { score:number; notes:string }`
+  - Fixture shape (OpenWeather 5-day–like): `{list:[{dt,main:{temp,humidity},weather:[{id,main,description}],wind:{speed},dt_txt}],city:{name}}`
+- Implement: `FakeTransportProvider`, `FakeLodgingProvider`, `FakePlacesProvider`, `FakeWeatherProvider` reading from JSON fixtures. Deterministic outputs.
+
+### Planner (deterministic, no LLM)
+- Budget split defaults: transport 55%, lodging 30%, intra-city/tickets 10%, buffer 5% (configurable).
+- Area Fit Score (0–100) = 0.5*attraction_proximity + 0.3*transit_proximity + 0.2*review_signal (configurable weights).
+- Weather suitability (0–100) from stubbed 5-day: compute lower score for high rain % or extreme temps; output plain-language notes.
+- POI/day cap: ≤3 major POIs/day; simple time feasibility check.
+- Always return “Why this plan” and explicit trade-offs.
+
+### Validation & Tests (vitest + zod)
+- `schemas/*.ts` define zod schemas for each provider’s fixture shape.
+- Tests:
+  - Fixture schemas pass.
+  - `price()` determinism (same intent → same totals).
+  - `reviseOption()` recomputes totals.
+  - Area/Weather scoring math.
+
+### Build & Dist
+- `tsup` build to ESM + UMD with `.d.ts`.
+- README with vanilla and React wrapper usage.
+
+## Demo App: apps/demo (Next.js 14)
+### UI stack
+- Tailwind CSS + **shadcn/ui** components (install locally, no external fetch):
+  - Use: `Button`, `Card`, `Input`, `Dialog`, `Drawer`, `Tabs`, `Badge`, `Tooltip`, `Toggle`, `Switch`, `Separator`, `Toast`, `Command` (for global search), `Skeleton`, `Select`, `Sheet`.
+- Graph editor: **React Flow** (editable nodes/edges, dotted paths).
+- Animations: Framer Motion.
+
+### Pages & Flow
+- `/` main investor demo with 3 sections:
+  1) **Global Prompt (Command palette style)**:
+     - One free-text input; on submit: `sdk.parseIntent()`.
+     - If critical fields missing, show up to 4 inline **Dialog** questions (shadcn) and persist answers.
+     - Language toggle (EN/HI) via `Switch`; i18n dictionary for labels/buttons/badges.
+  2) **Options** (Cards in Tabs: Frugal | Balanced | Comfort):
+     - Each **Card** shows bundled price (₹), “Why this plan”, badges for Weather & Area Fit, nights/legs/POIs.
+     - **Button** “Select plan” opens right-side **Drawer** with **Price Breakdown** (line items, total).
+  3) **Map & Edit**:
+     - React Flow canvas inside a **Card**; Nodes = City / Hotel / POI (rounded, icons, labels). Edges = dotted.
+     - Interactions: pan/zoom, drag nodes, context **Dialog** to remove POI or **Select** to swap hotel tier.
+     - On edit, call `sdk.reviseOption()` → live update breakdown & badges.
+
+- `/embed` minimal partner preview rendering a `<RecoWidget/>` wrapper.
+
+### Investor “Value” Overlay (storytelling aids)
+- Top-right **Sheet**: “Why this helps conversion”
+  - KPI mockups: steps reduced (baseline vs ours), time-to-first-viable-plan, fewer back-and-forth edits.
+  - Show simple before/after funnel (badges + small chart placeholder).
+  - All values are simulated and labeled “Demo metrics”.
+
+### Look & Feel
+- Modern, clean, rounded-2xl, soft shadows. Brand color: `#6B5BFF`. Subtle hover/press states. Focus-visible styles.
+- Hindi/English copy for core surfaces (toggle persists in localStorage).
+
+### Data & Privacy
+- Include seed JSON for the demo route: Chandigarh ⇄ Coorg, 3 hotel tiers, ~12 POIs, weather stub for Dec.
+- Prominent disclaimer on Drawer: “Prices simulated for demo. No live availability.”
+
+### DevX
+- Add scripts:
+  - repo root: `pnpm i && pnpm -r build && pnpm -r dev`
+  - SDK: `build`, `test`, `lint`
+  - Demo: `dev`, `build`, `start`
+- Add ESLint/Prettier, Tailwind config, shadcn components locally (no external network).
+
+### CI
+- GitHub Action: install (pnpm), build SDK, run tests, build demo.
+
+## Acceptance Criteria
+- From the demo:
+  - I type a free-text prompt → ≤4 follow-ups → see 2–3 itinerary options with **single bundled total** and line-item breakdown.
+  - React Flow **graph is editable** (drag nodes, remove POI, swap hotel tier) and dotted edges look polished.
+  - **shadcn/ui** components are used across dialogs, drawers, cards, tabs, badges, tooltips.
+  - EN/HI toggle works across visible labels and CTA text.
+  - No external network access; all data from fixtures. Tests validate fixture shapes.
+
+## Deliverables
+1) Full monorepo with `pnpm-workspace.yaml`, Tailwind + shadcn setup, tsconfig, ESLint.
+2) `packages/tripweave-sdk`: source, `dist` (ESM+UMD), zod schemas, vitest tests, README with vanilla + React examples.
+3) `apps/demo`: Next.js app with the 3-section flow, React Flow map, shadcn components, investor “value” overlay.
+4) `packages/tripweave-sdk/data/*.json`: synthetic fixtures imitating real provider response shapes.
+5) `NOTES.md`: list assumptions, fixture provenance, and how partners can plug real providers later.
+6) A sample **script.md** describing a 2-minute investor walkthrough (what to click/say).
+
+Generate runnable code (no pseudocode). Use sensible defaults where ambiguous and document them in NOTES.

@@ -1,14 +1,12 @@
-import CommandPalette from '../CommandPalette';
+import { CommandPalette } from '../CommandPalette';
 
 export default function CommandPaletteExample() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-12">
-      <div className="w-full">
-        <CommandPalette
-          onSubmit={(prompt) => console.log('Prompt submitted:', prompt)}
-          language="en"
-        />
-      </div>
+    <div className="p-8 min-h-[300px] flex items-center justify-center bg-background">
+      <CommandPalette
+        onSubmit={(query) => console.log('Query submitted:', query)}
+        isLoading={false}
+      />
     </div>
   );
 }

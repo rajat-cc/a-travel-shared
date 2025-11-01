@@ -9,93 +9,78 @@ import {
 } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { motion } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
 
 interface LineItem {
   label: string;
   amountInr: number;
+  meta?: Record<string, any>;
 }
 
 interface PriceBreakdownDrawerProps {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   lineItems: LineItem[];
   totalInr: number;
-  language: 'en' | 'hi';
+  title?: string;
 }
 
-const formatPrice = (price: number, lang: 'en' | 'hi') => {
-  return lang === 'en' ? `₹${price.toLocaleString('en-IN')}` : `₹${price.toLocaleString('hi-IN')}`;
-};
-
-export default function PriceBreakdownDrawer({
+export function PriceBreakdownDrawer({
   open,
-  onClose,
+  onOpenChange,
   lineItems,
   totalInr,
-  language,
+  title = 'Price Breakdown',
 }: PriceBreakdownDrawerProps) {
-  const t = {
-    en: {
-      title: 'Price Breakdown',
-      description: 'Detailed cost breakdown for your itinerary',
-      total: 'Total',
-      continue: 'Continue on Partner Site',
-      close: 'Close',
-    },
-    hi: {
-      title: 'मूल्य विवरण',
-      description: 'आपकी यात्रा योजना के लिए विस्तृत लागत',
-      total: 'कुल',
-      continue: 'पार्टनर साइट पर जारी रखें',
-      close: 'बंद करें',
-    },
-  }[language];
-
   return (
-    <Drawer open={open} onOpenChange={onClose}>
-      <DrawerContent className="w-full md:w-96 md:ml-auto md:h-screen md:rounded-l-2xl">
-        <DrawerHeader className="pb-4 border-b">
-          <DrawerTitle className="text-xl font-semibold">{t.title}</DrawerTitle>
-          <DrawerDescription>{t.description}</DrawerDescription>
-        </DrawerHeader>
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="space-y-0">
-            {lineItems.map((item, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.05 }}
-                className="flex justify-between items-center py-3 border-b border-dashed"
-              >
-                <span className="text-sm font-medium">{item.label}</span>
-                <span className="font-mono text-sm font-semibold tabular-nums">
-                  {formatPrice(item.amountInr, language)}
-                </span>
-              </motion.div>
-            ))}
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="max-w-md mx-auto md:mx-0 md:ml-auto" data-testid="drawer-price-breakdown">
+        <DrawerHeader className="sticky top-0 bg-background border-b border-border p-6 z-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <DrawerTitle className="text-lg" data-testid="text-drawer-title">{title}</DrawerTitle>
+              <DrawerDescription data-testid="text-drawer-description">
+                Detailed cost breakdown
+              </DrawerDescription>
+            </div>
+            <DrawerClose asChild>
+              <Button variant="ghost" size="icon" data-testid="button-close-drawer">
+                <X className="w-5 h-5" />
+              </Button>
+            </DrawerClose>
           </div>
-          <Separator className="my-4" />
-          <div className="flex justify-between items-center pt-4">
-            <span className="text-base font-bold">{t.total}</span>
-            <span className="font-mono text-2xl font-bold tabular-nums">
-              {formatPrice(totalInr, language)}
+        </DrawerHeader>
+
+        <div className="overflow-y-auto p-6 space-y-3">
+          {lineItems.map((item, idx) => (
+            <div
+              key={idx}
+              className="flex justify-between items-start py-3 border-b border-border last:border-0"
+              data-testid={`line-item-${idx}`}
+            >
+              <span className="text-sm text-foreground">{item.label}</span>
+              <span className="text-base font-mono tabular-nums font-medium" data-testid={`amount-${idx}`}>
+                ₹{item.amountInr.toLocaleString('en-IN')}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="sticky bottom-0 bg-background border-t-2 border-border p-6 space-y-4">
+          <div className="flex justify-between items-baseline">
+            <span className="text-lg font-semibold">Total</span>
+            <span className="text-3xl font-bold font-mono tabular-nums" data-testid="text-total-price">
+              ₹{totalInr.toLocaleString('en-IN')}
             </span>
           </div>
+          
+          <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
+            <AlertCircle className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-muted-foreground italic leading-relaxed" data-testid="text-disclaimer">
+              Prices simulated for demo. No live availability.
+            </p>
+          </div>
         </div>
-        <DrawerFooter className="border-t p-6">
-          <Button className="h-12 w-full gap-2" data-testid="button-continue-partner">
-            {t.continue}
-            <ExternalLink className="h-4 w-4" />
-          </Button>
-          <DrawerClose asChild>
-            <Button variant="outline" className="h-12 w-full" data-testid="button-close-drawer">
-              {t.close}
-            </Button>
-          </DrawerClose>
-        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );
